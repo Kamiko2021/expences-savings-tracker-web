@@ -63,6 +63,13 @@ const peso = (value) =>
 const categoryPalette = ['#315d91', '#7ec8ef', '#f4b76b', '#f7d7e6', '#84b7a4', '#e58d8d']
 const appPublicUrl = 'https://expences-savings-tracker-web.vercel.app'
 
+function getTimeGreeting(date) {
+  const hour = date.getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 17) return 'Good afternoon'
+  return 'Good evening'
+}
+
 const navItems = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'tutorial', label: 'How to use', icon: BookOpen },
@@ -191,6 +198,7 @@ function LandingPage({ user, theme, onThemeToggle, onStart, onTutorial, onAbout,
 }
 
 function App() {
+  const [currentTime, setCurrentTime] = useState(() => new Date())
   const [theme, setTheme] = useState(() => {
     try {
       const savedTheme = window.localStorage.getItem('peraetrackmo-theme')
@@ -225,6 +233,11 @@ function App() {
   const [debts, setDebts] = useState([])
 
   const [goals, setGoals] = useState([])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setCurrentTime(new Date()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     try {
@@ -656,7 +669,7 @@ function App() {
           <button onClick={() => setActiveNav('tutorial')}><CircleHelp size={19} /><span>Help & tutorial</span></button>
           <button onClick={() => setActiveNav('share')}><Share2 size={19} /><span>Share PeraETrackMo</span></button>
           <button><Settings size={19} /><span>Settings</span></button>
-          <button className="profile profile-button" onClick={() => setEntryModal('auth')}>
+          <button className="profile profile-button" onClick={() => setEntryModal('auth')} title={auth.currentUser?.email || 'Guest account'}>
             <AccountAvatar user={auth.currentUser} />
             <div><strong>{auth.currentUser?.email || 'Guest account'}</strong><span>{auth.currentUser?.isAnonymous ? 'Anonymous · link an email' : 'Firebase account'}</span></div>
             <ChevronDown size={17} />
@@ -668,9 +681,9 @@ function App() {
         <header className="topbar">
           <div>
             <p className={`eyebrow ${connectionError ? 'connection-error' : ''}`}>
-              {connectionError || 'Saturday, November 22'}
+              {connectionError || currentTime.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
             </p>
-            <h1>{activeNav === 'overview' ? `Good morning${auth.currentUser?.displayName ? `, ${auth.currentUser.displayName.split(' ')[0]}` : ''}` : activeNav === 'share' ? 'Share PeraETrackMo' : navItems.find((item) => item.id === activeNav)?.label}</h1>
+            <h1>{activeNav === 'overview' ? `${getTimeGreeting(currentTime)}${auth.currentUser?.displayName ? `, ${auth.currentUser.displayName.split(' ')[0]}` : ''}` : activeNav === 'share' ? 'Share PeraETrackMo' : navItems.find((item) => item.id === activeNav)?.label}</h1>
           </div>
           <div className="topbar-actions">
             <button className="icon-button share-mobile-button" aria-label="Share PeraETrackMo" title="Share PeraETrackMo" onClick={() => setActiveNav('share')}><Share2 size={18} /></button>
